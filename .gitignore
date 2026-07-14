@@ -9,3 +9,6 @@ captures
 *.iml
 .DS_Store
 local.properties
+
+# 第三方 SDK 敏感凭证（参考 keys.properties.template 本地配置）
+keys.properties

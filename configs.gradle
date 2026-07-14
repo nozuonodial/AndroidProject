@@ -29,16 +29,24 @@ ext {
     // 打印当前服务器配置
     println "GradleLog ServerTypeOutput " + serverType
 
+    // 第三方 AppKey / AppSecret 从未纳入版本控制的 keys.properties 中读取，
+    // 避免将敏感凭证硬编码提交到仓库。参考 keys.properties.template 进行本地配置。
+    def keysFile = rootProject.file("keys.properties")
+    def keys = new Properties()
+    if (keysFile.exists()) {
+        keysFile.withInputStream { keys.load(it) }
+    }
+
     // 友盟 AppKey
-    UMENG_APP_KEY = "5cb16d93570df399fd0014e2"
+    UMENG_APP_KEY = keys.getProperty("UMENG_APP_KEY", "")
     // QQ AppId
-    QQ_APP_ID = "101828096"
+    QQ_APP_ID = keys.getProperty("QQ_APP_ID", "")
     // QQ Secret
-    QQ_APP_SECRET = "9dfd3300c3aa3c4596a07796c64914b2"
+    QQ_APP_SECRET = keys.getProperty("QQ_APP_SECRET", "")
     // 微信 AppId
-    WX_APP_ID = "wxd35706cc9f46114c"
+    WX_APP_ID = keys.getProperty("WX_APP_ID", "")
     // 微信 Secret
-    WX_APP_SECRET = "0c8c7cf831dd135a32b3e395ea459b5a"
+    WX_APP_SECRET = keys.getProperty("WX_APP_SECRET", "")
 
     switch(serverType) {
         case SERVER_TYPE_TEST:
