@@ -19,6 +19,7 @@ import okhttp3.Callback;
 import okhttp3.Request;
 import okhttp3.Response;
 import okhttp3.ResponseBody;
+import timber.log.Timber;
 
 /**
  *    author : Android 轮子哥
@@ -78,7 +79,7 @@ public final class OkHttpFetcher implements DataFetcher<InputStream>, Callback {
                 mInputStream.close();
             }
         } catch (IOException e) {
-            e.printStackTrace();
+            Timber.w(e, "Failed to close input stream");
         }
 
         if (mResponseBody != null) {

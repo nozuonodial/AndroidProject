@@ -105,6 +105,12 @@ public final class UmengClient {
             UMShareAPI.get(activity).getPlatformInfo(activity, platform.getThirdParty(), new UmengLogin.LoginListenerWrapper(platform.getThirdParty(), listener));
         } catch (InterruptedException e) {
             e.printStackTrace();
+            // 恢复线程的中断状态，避免中断信号被吞掉
+            Thread.currentThread().interrupt();
+            // 授权流程被中断，回调登录失败，避免监听器收不到任何回调
+            if (listener != null) {
+                listener.onError(platform, e);
+            }
         }
     }
 
