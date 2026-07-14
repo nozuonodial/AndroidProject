@@ -21,6 +21,7 @@ import com.hjq.http.EasyHttp;
 import com.hjq.http.listener.HttpCallback;
 import com.hjq.http.model.FileContentResolver;
 import com.hjq.widget.layout.SettingBar;
+import com.tencent.bugly.crashreport.CrashReport;
 
 import java.io.File;
 import java.net.URI;
@@ -151,7 +152,7 @@ public final class PersonalDataActivity extends AppActivity {
                     try {
                         outputFile = new File(new URI(fileUri.toString()));
                     } catch (URISyntaxException e) {
-                        e.printStackTrace();
+                        CrashReport.postCatchedException(e);
                         outputFile = new File(fileUri.toString());
                     }
                 }
