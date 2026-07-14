@@ -80,8 +80,11 @@ public final class BrowserView extends NestedScrollWebView
         super(context, attrs, defStyleAttr, defStyleRes);
 
         WebSettings settings = getSettings();
-        // 允许文件访问
-        settings.setAllowFileAccess(true);
+        // 出于安全考虑禁止 WebView 访问本地文件，防止恶意网页读取应用私有文件
+        settings.setAllowFileAccess(false);
+        // 禁止 file:// 页面通过 JavaScript 访问其他文件或跨域资源
+        settings.setAllowFileAccessFromFileURLs(false);
+        settings.setAllowUniversalAccessFromFileURLs(false);
         // 允许网页定位
         settings.setGeolocationEnabled(true);
         // 允许保存密码
@@ -96,8 +99,8 @@ public final class BrowserView extends NestedScrollWebView
         settings.setDomStorageEnabled(true);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            // 解决 Android 5.0 上 WebView 默认不允许加载 Http 与 Https 混合内容
-            settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+            // 仅在 Https 页面确有需要时才加载 Http 资源，避免无条件混合内容带来的降级风险
+            settings.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
         }
 
         // 不显示滚动条
@@ -221,7 +224,14 @@ public final class BrowserView extends NestedScrollWebView
                 return;
             }
 
+            // 出于安全考虑，正式包默认拒绝存在证书错误的网站，防止中间人攻击
             // 如何处理应用中的 WebView SSL 错误处理程序提醒：https://support.google.com/faqs/answer/7071387?hl=zh-Hans
+            if (!AppConfig.isDebug()) {
+                handler.cancel();
+                return;
+            }
+
+            // 仅在调试包下允许开发者手动选择是否继续加载
             new MessageDialog.Builder(context)
                     .setMessage(R.string.common_web_ssl_error_title)
                     .setConfirm(R.string.common_web_ssl_error_allow)
