@@ -9,7 +9,6 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.animation.AccelerateDecelerateInterpolator;
-import android.view.animation.AnimationUtils;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.ImageView;
@@ -27,6 +26,7 @@ import com.hjq.demo.http.api.LoginApi;
 import com.hjq.demo.http.glide.GlideApp;
 import com.hjq.demo.http.model.HttpData;
 import com.hjq.demo.manager.InputTextManager;
+import com.hjq.demo.other.InputVerifyHelper;
 import com.hjq.demo.other.KeyboardWatcher;
 import com.hjq.demo.ui.fragment.MineFragment;
 import com.hjq.demo.wxapi.WXEntryActivity;
@@ -161,10 +161,8 @@ public final class LoginActivity extends AppActivity
         }
 
         if (view == mCommitView) {
-            if (mPhoneView.getText().toString().length() != 11) {
-                mPhoneView.startAnimation(AnimationUtils.loadAnimation(getContext(), R.anim.shake_anim));
+            if (!InputVerifyHelper.checkPhoneNumber(mPhoneView)) {
                 mCommitView.showError(3000);
-                toast(R.string.common_phone_input_error);
                 return;
             }
 
