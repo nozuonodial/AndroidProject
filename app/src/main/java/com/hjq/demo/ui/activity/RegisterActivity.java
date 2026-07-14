@@ -3,7 +3,6 @@ package com.hjq.demo.ui.activity;
 import android.content.Intent;
 import android.view.KeyEvent;
 import android.view.View;
-import android.view.animation.AnimationUtils;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -20,6 +19,7 @@ import com.hjq.demo.http.api.GetCodeApi;
 import com.hjq.demo.http.api.RegisterApi;
 import com.hjq.demo.http.model.HttpData;
 import com.hjq.demo.manager.InputTextManager;
+import com.hjq.demo.other.InputVerifyHelper;
 import com.hjq.http.EasyHttp;
 import com.hjq.http.listener.HttpCallback;
 import com.hjq.widget.view.CountdownView;
@@ -110,9 +110,7 @@ public final class RegisterActivity extends AppActivity
     @Override
     public void onClick(View view) {
         if (view == mCountdownView) {
-            if (mPhoneView.getText().toString().length() != 11) {
-                mPhoneView.startAnimation(AnimationUtils.loadAnimation(getContext(), R.anim.shake_anim));
-                toast(R.string.common_phone_input_error);
+            if (!InputVerifyHelper.checkPhoneNumber(mPhoneView)) {
                 return;
             }
 
@@ -141,25 +139,18 @@ public final class RegisterActivity extends AppActivity
                         }
                     });
         } else if (view == mCommitView) {
-            if (mPhoneView.getText().toString().length() != 11) {
-                mPhoneView.startAnimation(AnimationUtils.loadAnimation(getContext(), R.anim.shake_anim));
+            if (!InputVerifyHelper.checkPhoneNumber(mPhoneView)) {
                 mCommitView.showError(3000);
-                toast(R.string.common_phone_input_error);
                 return;
             }
 
-            if (mCodeView.getText().toString().length() != getResources().getInteger(R.integer.sms_code_length)) {
-                mCodeView.startAnimation(AnimationUtils.loadAnimation(getContext(), R.anim.shake_anim));
+            if (!InputVerifyHelper.checkVerifyCode(mCodeView)) {
                 mCommitView.showError(3000);
-                toast(R.string.common_code_error_hint);
                 return;
             }
 
-            if (!mFirstPassword.getText().toString().equals(mSecondPassword.getText().toString())) {
-                mFirstPassword.startAnimation(AnimationUtils.loadAnimation(getContext(), R.anim.shake_anim));
-                mSecondPassword.startAnimation(AnimationUtils.loadAnimation(getContext(), R.anim.shake_anim));
+            if (!InputVerifyHelper.checkPasswordConsistent(mFirstPassword, mSecondPassword)) {
                 mCommitView.showError(3000);
-                toast(R.string.common_password_input_unlike);
                 return;
             }
 

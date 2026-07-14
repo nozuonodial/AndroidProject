@@ -5,7 +5,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.view.KeyEvent;
 import android.view.View;
-import android.view.animation.AnimationUtils;
 import android.view.inputmethod.EditorInfo;
 import android.widget.Button;
 import android.widget.EditText;
@@ -19,10 +18,10 @@ import com.hjq.demo.http.api.GetCodeApi;
 import com.hjq.demo.http.api.PhoneApi;
 import com.hjq.demo.http.model.HttpData;
 import com.hjq.demo.manager.InputTextManager;
+import com.hjq.demo.other.InputVerifyHelper;
 import com.hjq.demo.ui.dialog.TipsDialog;
 import com.hjq.http.EasyHttp;
 import com.hjq.http.listener.HttpCallback;
-import com.hjq.toast.ToastUtils;
 import com.hjq.widget.view.CountdownView;
 
 /**
@@ -87,9 +86,7 @@ public final class PhoneResetActivity extends AppActivity
     public void onClick(View view) {
         if (view == mCountdownView) {
 
-            if (mPhoneView.getText().toString().length() != 11) {
-                mPhoneView.startAnimation(AnimationUtils.loadAnimation(getContext(), R.anim.shake_anim));
-                toast(R.string.common_phone_input_error);
+            if (!InputVerifyHelper.checkPhoneNumber(mPhoneView)) {
                 return;
             }
 
@@ -113,14 +110,11 @@ public final class PhoneResetActivity extends AppActivity
                     });
         } else if (view == mCommitView) {
 
-            if (mPhoneView.getText().toString().length() != 11) {
-                mPhoneView.startAnimation(AnimationUtils.loadAnimation(getContext(), R.anim.shake_anim));
-                toast(R.string.common_phone_input_error);
+            if (!InputVerifyHelper.checkPhoneNumber(mPhoneView)) {
                 return;
             }
 
-            if (mCodeView.getText().toString().length() != getResources().getInteger(R.integer.sms_code_length)) {
-                ToastUtils.show(R.string.common_code_error_hint);
+            if (!InputVerifyHelper.checkVerifyCode(mCodeView)) {
                 return;
             }
 

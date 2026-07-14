@@ -5,7 +5,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.view.KeyEvent;
 import android.view.View;
-import android.view.animation.AnimationUtils;
 import android.view.inputmethod.EditorInfo;
 import android.widget.Button;
 import android.widget.EditText;
@@ -18,6 +17,7 @@ import com.hjq.demo.app.AppActivity;
 import com.hjq.demo.http.api.PasswordApi;
 import com.hjq.demo.http.model.HttpData;
 import com.hjq.demo.manager.InputTextManager;
+import com.hjq.demo.other.InputVerifyHelper;
 import com.hjq.demo.ui.dialog.TipsDialog;
 import com.hjq.http.EasyHttp;
 import com.hjq.http.listener.HttpCallback;
@@ -87,10 +87,7 @@ public final class PasswordResetActivity extends AppActivity
     public void onClick(View view) {
         if (view == mCommitView) {
 
-            if (!mFirstPassword.getText().toString().equals(mSecondPassword.getText().toString())) {
-                mFirstPassword.startAnimation(AnimationUtils.loadAnimation(getContext(), R.anim.shake_anim));
-                mSecondPassword.startAnimation(AnimationUtils.loadAnimation(getContext(), R.anim.shake_anim));
-                toast(R.string.common_password_input_unlike);
+            if (!InputVerifyHelper.checkPasswordConsistent(mFirstPassword, mSecondPassword)) {
                 return;
             }
 
